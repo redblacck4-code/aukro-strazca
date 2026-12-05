@@ -62,7 +62,23 @@
     "diely",
     "flex",
     "konektor",
-    "dock"
+    "dock",
+    "pulse",
+    "headset",
+    "sluchadl",
+    "herna suprava",
+    "mikrofon",
+    "controller",
+    "gamepad",
+    "joystick",
+    "volant",
+    "psvr",
+    "vr2",
+    "dualsense",
+    "ovladac",
+    "edge",
+    "nabijaci stanica",
+    "chladic"
   ],
   "models": [
     {
@@ -203,13 +219,17 @@
       "name": "PS5 Slim",
       "query": "ps5 slim",
       "include": [
-        "ps5",
+        "ps5|playstation 5",
         "slim"
       ],
       "exclude": [
-        "hra",
         "ovladac",
-        "dualsense"
+        "dualsense",
+        "hra na",
+        "hry na",
+        "hra pre",
+        "hry pre",
+        "hra pro"
       ],
       "resale": 350
     },
@@ -221,10 +241,14 @@
       ],
       "exclude": [
         "slim",
-        "hra",
         "ovladac",
         "dualsense",
-        "portal"
+        "portal",
+        "hra na",
+        "hry na",
+        "hra pre",
+        "hry pre",
+        "hra pro"
       ],
       "resale": 320
     },
