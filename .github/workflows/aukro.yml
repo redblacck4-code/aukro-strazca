@@ -1,0 +1,57 @@
+name: Aukro strážca
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      debug:
+        description: "Debug (screenshoty + štatistika na Telegram)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aukro-strazca
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Inštalácia
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Spustenie
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.AUKRO_TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.AUKRO_TELEGRAM_CHAT_ID }}
+          DEBUG: ${{ inputs.debug }}
+        run: python aukro_strazca.py
+
+      - name: Debug výstup
+        if: always() && inputs.debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug
+          path: debug/
+          if-no-files-found: ignore
+
+      - name: Uloženie histórie
+        run: |
+          git config user.name "aukro-strazca"
+          git config user.email "actions@github.com"
+          git add seen.json
+          git diff --cached --quiet || (git commit -m "seen update" && git push)
