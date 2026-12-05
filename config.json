@@ -1,6 +1,4 @@
 {
-  "base_url": "https://aukro.sk",
-  "search_url": "https://aukro.sk/vysledky-vyhladavania?text={q}",
   "min_profit": 90,
   "shipping": 4,
   "auction_alert_hours": 6,
@@ -34,7 +32,14 @@
     "hydrogel",
     "magforce",
     "stojan",
-    "case"
+    "case",
+    "pouzdro",
+    "tvrzen",
+    "nabijeck",
+    "poskoden",
+    "poskozen",
+    "nahradni",
+    "fotoapar"
   ],
   "models": [
     {
@@ -285,5 +290,9 @@
       "exclude": [],
       "resale": 330
     }
-  ]
+  ],
+  "exclude_conditions": [
+    "Poškodené"
+  ],
+  "delay_seconds": 2
 }
