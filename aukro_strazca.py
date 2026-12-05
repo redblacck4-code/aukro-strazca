@@ -97,14 +97,16 @@ def evaluate(item: dict, model: dict):
     if not matches(title, model):
         return None
     min_profit, shipping = CONFIG["min_profit"], CONFIG["shipping"]
+    floor = model["resale"] * CONFIG.get("min_price_ratio", 0.35)  # lacnejšie = doplnok alebo podvod
     if item.get("buyNowActive"):
         bn = (item.get("buyNowPrice") or {}).get("amount")
-        if bn and model["resale"] - bn - shipping >= min_profit:
+        if bn and bn >= floor and model["resale"] - bn - shipping >= min_profit:
             return "🛒 Kúp teraz", bn
     if item.get("auction"):
         cur = (item.get("price") or {}).get("amount")
         h = hours_left(item)
         if cur is not None and h is not None and 0 < h <= CONFIG["auction_alert_hours"] \
+                and item.get("buyersCountRelative", 0) >= 1 \
                 and model["resale"] - cur - shipping >= min_profit:
             return f"⏱ AUKCIA, koniec o ~{h:.1f} h ({item.get('buyersCountRelative', 0)} prihadzuje)", cur
     return None

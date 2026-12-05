@@ -1,7 +1,7 @@
 {
   "min_profit": 90,
   "shipping": 4,
-  "auction_alert_hours": 6,
+  "auction_alert_hours": 2,
   "global_exclude": [
     "kryt",
     "obal",
@@ -39,7 +39,30 @@
     "poskoden",
     "poskozen",
     "nahradni",
-    "fotoapar"
+    "fotoapar",
+    "folie",
+    "klec",
+    "glass",
+    "clanek",
+    "bateriovy",
+    "baterie pro",
+    "ochrann",
+    "otterbox",
+    "rhinoshield",
+    "spigen",
+    "esanik",
+    "guess",
+    "belkin",
+    "smallrig",
+    "display",
+    "zadni",
+    "lcd",
+    "rozbit",
+    "dily",
+    "diely",
+    "flex",
+    "konektor",
+    "dock"
   ],
   "models": [
     {
@@ -64,7 +87,7 @@
     },
     {
       "name": "iPhone 15",
-      "query": "iphone 15",
+      "query": "apple iphone 15",
       "include": [
         "iphone 15"
       ],
@@ -96,7 +119,7 @@
     },
     {
       "name": "iPhone 14",
-      "query": "iphone 14",
+      "query": "apple iphone 14",
       "include": [
         "iphone 14"
       ],
@@ -128,7 +151,7 @@
     },
     {
       "name": "iPhone 13",
-      "query": "iphone 13",
+      "query": "apple iphone 13",
       "include": [
         "iphone 13"
       ],
@@ -230,7 +253,7 @@
     },
     {
       "name": "Steam Deck",
-      "query": "steam deck",
+      "query": "steam deck 256",
       "include": [
         "steam deck"
       ],
@@ -250,7 +273,7 @@
     },
     {
       "name": "Apple Watch Ultra",
-      "query": "apple watch ultra",
+      "query": "apple watch ultra 49mm",
       "include": [
         "watch ultra"
       ],
@@ -294,5 +317,6 @@
   "exclude_conditions": [
     "Poškodené"
   ],
-  "delay_seconds": 2
+  "delay_seconds": 2,
+  "min_price_ratio": 0.35
 }
