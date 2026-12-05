@@ -1,7 +1,7 @@
 {
   "min_profit": 90,
   "shipping": 4,
-  "auction_alert_hours": 2,
+  "auction_alert_hours": 0.25,
   "global_exclude": [
     "kryt",
     "obal",
@@ -341,6 +341,6 @@
   "exclude_conditions": [
     "Poškodené"
   ],
-  "delay_seconds": 2,
+  "delay_seconds": 3,
   "min_price_ratio": 0.35
 }

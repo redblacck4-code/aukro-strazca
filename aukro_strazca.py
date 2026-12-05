@@ -128,7 +128,7 @@ def evaluate(item: dict, model: dict):
         if cur is not None and h is not None and 0 < h <= CONFIG["auction_alert_hours"] \
                 and item.get("buyersCountRelative", 0) >= 1 \
                 and model["resale"] - cur - shipping >= min_profit:
-            return f"⏱ AUKCIA, koniec o ~{h:.1f} h ({item.get('buyersCountRelative', 0)} prihadzuje)", cur
+            return f"⏱ AUKCIA, koniec o ~{h*60:.0f} min ({item.get('buyersCountRelative', 0)} prihadzuje)", cur
     return None
 
 
