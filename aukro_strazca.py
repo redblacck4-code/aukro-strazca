@@ -1,6 +1,6 @@
 """Aukro strážca – hľadá výhodné ponuky na aukro.sk a posiela ich na Telegram.
 
-Používa rovnaké API, ktoré volá web aukro.sk (bez prehliadača).
+Číta verejnú stránku výsledkov na aukro.sk (bez prehliadača).
 """
 import json
 import os
@@ -9,6 +9,7 @@ import time
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 
 import requests
 
@@ -19,17 +20,14 @@ DEBUG = os.getenv("DEBUG", "").lower() in ("1", "true", "yes")
 TOKEN = os.getenv("TELEGRAM_TOKEN", "")
 CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 
-API = "https://aukro.sk/backend-web/api/offers/searchItemsCommon?page=0&size=60&bannersPageType=SEARCH"
+SEARCH_URL = "https://aukro.sk/vysledky-vyhladavania?text={q}"
 HEADERS = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-    "X-Accept-Currency": "EUR",
+    "Accept": "text/html,application/xhtml+xml",
     "Accept-Language": "sk-SK,sk;q=0.9",
-    "Origin": "https://aukro.sk",
-    "Referer": "https://aukro.sk/",
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                   "(KHTML, like Gecko) Chrome/131.0 Safari/537.36",
 }
+STATE_RE = re.compile(r'<script id="ng-state" type="application/json">(.*?)</script>', re.S)
 
 
 def norm(s: str) -> str:
@@ -59,17 +57,39 @@ def send(msg: str):
         print("Telegram chyba:", r.text)
 
 
+def find_results(obj):
+    """V dátach stránky nájde výsledky vyhľadávania (slovník s kľúčom 'content')."""
+    if isinstance(obj, dict):
+        c = obj.get("content")
+        if isinstance(c, list) and (not c or (isinstance(c[0], dict) and "itemId" in c[0])):
+            return c
+        for v in obj.values():
+            r = find_results(v)
+            if r is not None:
+                return r
+    elif isinstance(obj, list):
+        for v in obj:
+            r = find_results(v)
+            if r is not None:
+                return r
+    return None
+
+
 def search(session: requests.Session, query: str):
-    body = {"text": query, "splitGroups": {"search": None}, "fallbackItemsCount": 0, "subbrandExclusive": False}
-    r = session.post(API, json=body, timeout=30)
-    try:
-        data = r.json()
-    except ValueError:
+    """Načíta verejnú stránku výsledkov na aukro.sk – len ponuky dostupné na Slovensku."""
+    r = session.get(SEARCH_URL.format(q=quote(query)), timeout=30)
+    m = STATE_RE.search(r.text)
+    if r.status_code != 200 or not m:
         snippet = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", r.text))[:120]
-        raise RuntimeError(f"HTTP {r.status_code}, nie JSON: {snippet}")
-    if r.status_code != 200:
-        raise RuntimeError(f"HTTP {r.status_code}: {str(data.get('message'))[:120]}")
-    return data.get("content") or []
+        raise RuntimeError(f"HTTP {r.status_code}, bez dát: {snippet}")
+    state = json.loads(m.group(1))
+    cache = state.get("aukCache", {})
+    for key, val in cache.items():
+        if "searchItemsCommon" in key:
+            res = find_results(val)
+            if res is not None:
+                return res
+    return []  # stránka bez výsledkov (napr. presmerovanie na kategóriu)
 
 
 def hours_left(item: dict):
